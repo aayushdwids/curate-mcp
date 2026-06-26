@@ -1,0 +1,40 @@
+schema: spec-driven
+
+context: |
+  Project: curate-mcp — RL-train a small (~3-4B) open-weight LLM to be a reliable
+  MULTI-TURN MCP tool-caller for data-migration workflows (Dynamics 365 first).
+  Method: RLVR (RL with verifiable rewards) + GRPO + LoRA on a single GPU. Inspired by
+  Osmosis-MCP-4B but simpler. Also a from-scratch TEACHING project (docs/learn/).
+
+  Tech stack (planned): Python; HF Transformers; TRL GRPOTrainer (not VeRL); vLLM for
+  rollout inference; official MCP Python SDK / FastMCP; the `verifiers` library under
+  evaluation; PEFT/LoRA; Weights & Biases; eval via GSM8K + a tool-use benchmark.
+  Env manager: uv. Source under src/curate_mcp/, tests under tests/ (TDD).
+
+  CURRENT MILESTONE CONSTRAINTS (critical): research + environment + scaffolding +
+  dry-run validation ONLY. NO training, NO paid API calls, NO money spent this run.
+  Local dev box has NO NVIDIA GPU and very little disk, so the heavy train/inference
+  stack (torch/vLLM/TRL) is PINNED for a later Linux+GPU box, NOT installed locally.
+  The rollout loop is dry-run-validated with a MOCK MCP server + a STUB model + a DUMMY
+  reward. Phases 3 (training) and 4 (eval) are designed and handed off, not executed.
+
+  Conventions: keep modules small and readable; secrets via env vars only (.env,
+  gitignored); set/record seeds; pin dependency versions; teaching docs in docs/learn/
+  stay in lock-step with the phase that introduces each concept. Every autonomous
+  decision + assumption + rejected alternative is logged in docs/DECISIONS.md.
+
+rules:
+  proposal:
+    - State explicitly which tasks are in-scope NOW (non-training) vs handed-off (training/eval).
+  tasks:
+    - Mark training/eval tasks clearly as "HANDOFF — do not run this milestone".
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always include a "Non-goals" section
+#     tasks:
+#       - Break tasks into chunks of max 2 hours

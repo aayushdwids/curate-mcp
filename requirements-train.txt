@@ -1,0 +1,67 @@
+# =============================================================================
+# curate-mcp — TRAINING / INFERENCE dependency matrix  (HANDOFF — Phase 3/4)
+# =============================================================================
+# DO NOT install this on the local dev box used for the current milestone:
+#   - vLLM is Linux + NVIDIA only ("vLLM does not support Windows natively").
+#   - The local box has no NVIDIA GPU and little free disk.
+# Install this ONLY on a Linux machine (or WSL2) with one NVIDIA GPU (compute
+# capability >= 7.5), Python 3.11 or 3.12, and a recent CUDA driver.
+#
+# The torch/CUDA/vLLM/TRL/transformers matrix is FRAGILE and shifts often. The
+# pins below are the research-synthesized "known-good as of 2026-06" starting
+# point (see docs/research/06,07,16 + docs/DECISIONS.md D13). TREAT THEM AS
+# "VERIFY ON THE BOX", not gospel — re-check at install time.
+#
+# -----------------------------------------------------------------------------
+# RECOMMENDED INSTALL PROCEDURE (avoids most matrix breakage)
+# -----------------------------------------------------------------------------
+# Option A — Unsloth (recommended for a single small GPU + a beginner):
+#   Unsloth bundles a tested torch+vLLM+TRL+transformers+peft set, auto-detects
+#   CUDA, and cuts VRAM ~80% (QLoRA + colocated vLLM). Follow its official
+#   installer for your CUDA version, then pin the resolved versions:
+#     pip install "unsloth[cu121]"   # or the matcher for your CUDA
+#   The GRPO reward-function API is identical to TRL's, so our reward code drops in.
+#
+# Option B — TRL directly (more control). Install IN THIS ORDER so vLLM dictates
+# torch (vLLM is the most torch-sensitive package — never pin torch first):
+#     pip install vllm==0.22.1            # pulls the matching torch + CUDA wheel
+#     pip install trl==1.7.0 transformers==5.10.4 peft==0.19.1 \
+#                 accelerate==1.14.0 datasets==5.0.0
+#     pip install bitsandbytes            # for QLoRA (4-bit NF4 base)
+#     pip install wandb                   # or: WANDB_MODE=offline
+#   Then VERIFY: `python -c "import torch,vllm,trl,transformers,peft; print('ok')"`
+#   and run a 5-step tiny GRPO smoke job before any real run.
+#
+# -----------------------------------------------------------------------------
+# PRIMARY PINS (modern, mutually-compatible per TRL 1.7 docs)
+# -----------------------------------------------------------------------------
+# trl==1.7.0            # GRPOTrainer; requires transformers>=4.56.2, peft>=0.8, accelerate>=1.4, datasets>=4.7
+# transformers==5.10.4  # 5.x needed for GRPO tools/environment_factory; AVOID 5.1.0 (TRL excludes it)
+# peft==0.19.1          # >=0.18 avoids a TRL compat shim with transformers 5.x
+# accelerate==1.14.0
+# datasets==5.0.0
+# vllm==0.22.1          # >=0.20 required to pair with transformers 5.x; install FIRST (pulls torch)
+# torch                 # DO NOT pin here — let vllm==0.22.1 install its matching torch + CUDA wheel
+# bitsandbytes          # QLoRA (4-bit) — the key VRAM lever (fits 3-4B GRPO on 24 GB)
+# trl[vllm] extras as needed
+#
+# -----------------------------------------------------------------------------
+# CONSERVATIVE FALLBACK (older, if the cutting-edge stack misbehaves) — VERIFY
+# -----------------------------------------------------------------------------
+# vllm==0.9.2  +  torch==2.7.0+cu128  (CUDA 12.8, driver >= 560)  +  Python 3.11
+#   NOTE: this pins transformers<5, so it needs a TRL release compatible with
+#   transformers 4.x. Confirm the trio on the box before relying on it.
+#
+# -----------------------------------------------------------------------------
+# HARDWARE / COST (see docs/research/15-vram-cost-sizing.md)
+# -----------------------------------------------------------------------------
+# - QLoRA + colocate vLLM, Qwen3-4B, K(num_generations)=4, max_completion_length<=512:
+#   peak ~12-16 GB -> fits a 24 GB RTX 4090. gradient_checkpointing=True is mandatory.
+# - Multi-turn MCP trajectories want 1024-2048 tokens -> use A100-40GB, or 4090 with
+#   reduced K / max_len. Calibrate vllm gpu_memory_utilization (~0.35-0.4) via nvidia-smi.
+# - Cheapest: spot RTX 4090 (Vast.ai / RunPod) ~$0.20-0.34/hr; 200-step proof < $1.50;
+#   750-step run ~$7-15. Free: Kaggle T4x2 (32 GB, 30 hr/wk) for smoke tests at small K.
+#
+# The exact, fully-resolved versions actually installed on the GPU box should be
+# captured with `pip freeze > requirements-train.lock.txt` and committed, so the
+# run is reproducible.

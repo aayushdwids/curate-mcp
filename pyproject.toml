@@ -1,0 +1,38 @@
+[project]
+name = "curate-mcp"
+version = "0.0.1"
+description = "RL-train a small open-weight LLM to be a reliable multi-turn MCP tool-caller for data migration (D365 first)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "curate-mcp" }]
+
+# --- Local "harness" tier: installed + smoke-tested THIS milestone ---------------
+# Deliberately tiny so it installs on a low-disk, no-GPU box. This is everything the
+# dry-run needs: the mock MCP server + the MCP client used by the rollout loop.
+# The heavy training/inference stack (torch/vLLM/TRL/...) is NOT here — it is pinned
+# in requirements-train.txt for a later Linux+GPU box (see docs/DECISIONS.md D4).
+dependencies = [
+    "mcp>=1.28,<2",   # official MCP Python SDK (incl. mcp.server.fastmcp.FastMCP)
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.24",
+]
+
+[tool.uv]
+# This repo is a "virtual" project: uv manages the venv + deps but does not build/install
+# the project itself. Tests import `curate_mcp` via tool.pytest pythonpath (src layout).
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

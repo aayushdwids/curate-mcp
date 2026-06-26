@@ -1,0 +1,41 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# --- Virtual envs / uv ---
+.venv/
+venv/
+# uv.lock IS committed (reproducibility) — do not ignore it.
+
+# --- Secrets / env ---
+.env
+.env.*
+!.env.example
+
+# --- Test / tooling caches ---
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# --- ML artifacts (kept out of git; will exist on the GPU box later) ---
+wandb/
+outputs/
+checkpoints/
+*.ckpt
+*.safetensors
+*.bin
+models/
+data/cache/
+.cache/
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
